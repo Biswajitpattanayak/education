@@ -1,4 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
+// Banner.jsx
+// ✅ Home Banner Slider — same data, same auto-slide, same colors
+// Only UI look & feel improved
+
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -7,56 +11,56 @@ import {
   StyleSheet,
   Animated,
   Easing,
-} from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
+  TouchableOpacity,
+} from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 
-const { width } = Dimensions.get("window");
-
+const { width } = Dimensions.get('window');
 const HORIZONTAL_PADDING = 16;
 const CARD_WIDTH = width - HORIZONTAL_PADDING * 2;
 
 const banners = [
   {
-    id: "1",
-    title: "Learn Courses",
-    subtitle: "Interactive lessons for Classes 6th to 10th",
-    icon: "📚",
-    colors: ["#4F46E5", "#7C3AED"],
+    id: '1',
+    title: 'Learn Courses',
+    subtitle: 'Interactive lessons for Classes 6th to 10th',
+    icon: '📚',
+    colors: ['#4F46E5', '#7C3AED'],
   },
   {
-    id: "2",
-    title: "Questions & Answers",
-    subtitle: "Practice solved questions chapter-wise",
-    icon: "❓",
-    colors: ["#F59E0B", "#F97316"],
+    id: '2',
+    title: 'Questions & Answers',
+    subtitle: 'Practice solved questions chapter-wise',
+    icon: '❓',
+    colors: ['#F59E0B', '#F97316'],
   },
   {
-    id: "3",
-    title: "Mock Exams",
-    subtitle: "Take chapter-wise and full syllabus tests",
-    icon: "📝",
-    colors: ["#10B981", "#059669"],
+    id: '3',
+    title: 'Mock Exams',
+    subtitle: 'Take chapter-wise and full syllabus tests',
+    icon: '📝',
+    colors: ['#10B981', '#059669'],
   },
   {
-    id: "4",
-    title: "Smart Notes",
-    subtitle: "Quick revision notes and formulas",
-    icon: "📖",
-    colors: ["#EC4899", "#8B5CF6"],
+    id: '4',
+    title: 'Smart Notes',
+    subtitle: 'Quick revision notes and formulas',
+    icon: '📖',
+    colors: ['#EC4899', '#8B5CF6'],
   },
   {
-    id: "5",
-    title: "Track Progress",
-    subtitle: "Check your scores and performance",
-    icon: "📊",
-    colors: ["#06B6D4", "#2563EB"],
+    id: '5',
+    title: 'Track Progress',
+    subtitle: 'Check your scores and performance',
+    icon: '📊',
+    colors: ['#06B6D4', '#2563EB'],
   },
   {
-    id: "6",
-    title: "Ask Doubts",
-    subtitle: "Clear your doubts with expert support",
-    icon: "💬",
-    colors: ["#6366F1", "#8B5CF6"],
+    id: '6',
+    title: 'Ask Doubts',
+    subtitle: 'Clear your doubts with expert support',
+    icon: '💬',
+    colors: ['#6366F1', '#8B5CF6'],
   },
 ];
 
@@ -65,7 +69,7 @@ export default function HomeBannerSlider() {
   const [activeIndex, setActiveIndex] = useState(0);
   const floatAnim = useRef(new Animated.Value(0)).current;
 
-  // 🎈 Floating Animation for Icon
+  // ✅ EXISTING LOGIC — float animation same
   useEffect(() => {
     Animated.loop(
       Animated.sequence([
@@ -90,7 +94,7 @@ export default function HomeBannerSlider() {
     outputRange: [0, -6],
   });
 
-  // 🔄 Auto Slider (Same logic)
+  // ✅ EXISTING LOGIC — auto slide same
   useEffect(() => {
     const interval = setInterval(() => {
       const nextIndex =
@@ -123,17 +127,14 @@ export default function HomeBannerSlider() {
           end={{ x: 1, y: 1 }}
           style={styles.banner}
         >
-          {/* 🎨 Decorative Circles */}
           <View style={styles.decorCircle1} />
           <View style={styles.decorCircle2} />
 
-          {/* 📝 Left Content */}
           <View style={styles.leftContent}>
             <Text style={styles.title}>{item.title}</Text>
             <Text style={styles.subtitle}>{item.subtitle}</Text>
           </View>
 
-          {/* 🎯 Right Icon with Animation */}
           <Animated.View
             style={[
               styles.iconBox,
@@ -150,6 +151,14 @@ export default function HomeBannerSlider() {
 
   return (
     <View style={styles.container}>
+      {/* 🔝 Section Header */}
+      <View style={styles.headerRow}>
+        <Text style={styles.sectionTitle}>Explore</Text>
+        <TouchableOpacity activeOpacity={0.7}>
+          <Text style={styles.seeAll}>See all</Text>
+        </TouchableOpacity>
+      </View>
+
       <FlatList
         ref={flatListRef}
         data={banners}
@@ -162,7 +171,7 @@ export default function HomeBannerSlider() {
         scrollEventThrottle={16}
       />
 
-      {/* 🔘 Dots Indicator */}
+      {/* 🔘 Dots */}
       <View style={styles.dotsContainer}>
         {banners.map((_, index) => (
           <View
@@ -180,119 +189,122 @@ export default function HomeBannerSlider() {
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 20,
+    marginTop: 28,
   },
-
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: HORIZONTAL_PADDING,
+    marginBottom: 14,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontFamily: 'roboto-bold',
+    color: '#1E293B',
+  },
+  seeAll: {
+    fontSize: 13,
+    fontFamily: 'roboto-medium',
+    color: '#4F46E5',
+  },
   slideWrapper: {
     width: width,
     paddingHorizontal: HORIZONTAL_PADDING,
   },
-
-  // 🎨 BANNER
   banner: {
     width: CARD_WIDTH,
-    height: 170,                     // ✅ 200 → 170 (thoda chhota, aap badha bhi sakte hain)
+    height: 170,
     borderRadius: 24,
     padding: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    overflow: "hidden",
-    position: "relative",
-    // Shadow
-    shadowColor: "#000",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    overflow: 'hidden',
+    position: 'relative',
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.15,
     shadowRadius: 12,
     elevation: 6,
   },
-
-  // Decorative Circles (Header jaisa)
   decorCircle1: {
-    position: "absolute",
+    position: 'absolute',
     top: -60,
     right: -40,
     width: 140,
     height: 140,
     borderRadius: 70,
-    backgroundColor: "rgba(255,255,255,0.10)",
+    backgroundColor: 'rgba(255,255,255,0.10)',
   },
   decorCircle2: {
-    position: "absolute",
+    position: 'absolute',
     bottom: -70,
     left: -50,
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: "rgba(255,255,255,0.08)",
+    backgroundColor: 'rgba(255,255,255,0.08)',
   },
-
-  // Left Content
   leftContent: {
-    width: "65%",
-    justifyContent: "center",
+    width: '65%',
+    justifyContent: 'center',
     zIndex: 2,
   },
-
   title: {
-    color: "#FFFFFF",
-    fontSize: 22,                    // ✅ 24 → 22
-    fontFamily: "roboto-bold",
+    color: '#FFFFFF',
+    fontSize: 22,
+    fontFamily: 'roboto-bold',
     lineHeight: 28,
-    textShadowColor: "rgba(0,0,0,0.15)",
+    textShadowColor: 'rgba(0,0,0,0.15)',
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 4,
   },
-
   subtitle: {
-    color: "#FFFFFF",
-    fontSize: 13,                    // ✅ 15 → 13
+    color: '#FFFFFF',
+    fontSize: 13,
     marginTop: 8,
     lineHeight: 19,
     opacity: 0.95,
-    fontFamily: "roboto",
+    fontFamily: 'roboto',
   },
-
-  // Right Icon Box
   iconBox: {
-    width: 88,                       // ✅ 96 → 88
+    width: 88,
     height: 88,
     borderRadius: 44,
-    backgroundColor: "rgba(255,255,255,0.18)",
-    alignItems: "center",
-    justifyContent: "center",
-    position: "relative",
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
     zIndex: 2,
   },
   iconGlow: {
-    position: "absolute",
+    position: 'absolute',
     width: 70,
     height: 70,
     borderRadius: 35,
-    backgroundColor: "rgba(255,255,255,0.15)",
+    backgroundColor: 'rgba(255,255,255,0.15)',
   },
   icon: {
-    fontSize: 48,                    // ✅ 54 → 48
-    textShadowColor: "rgba(0,0,0,0.2)",
+    fontSize: 48,
+    textShadowColor: 'rgba(0,0,0,0.2)',
     textShadowOffset: { width: 0, height: 3 },
     textShadowRadius: 6,
   },
-
-  // 🔘 Dots
   dotsContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
+    flexDirection: 'row',
+    justifyContent: 'center',
     marginTop: 12,
   },
   dot: {
     width: 7,
     height: 7,
     borderRadius: 10,
-    backgroundColor: "#D1D5DB",
+    backgroundColor: '#D1D5DB',
     marginHorizontal: 4,
   },
   activeDot: {
     width: 22,
-    backgroundColor: "#4F46E5",
+    backgroundColor: '#4F46E5',
   },
 });

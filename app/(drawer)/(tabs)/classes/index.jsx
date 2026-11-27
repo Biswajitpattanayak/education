@@ -738,10 +738,19 @@ export default function Index() {
 
                           <View style={styles.avatarContainer}>
                             {student.avatar || student.image ? (
-                              <Image
-                                source={{ uri: student.avatar || student.image }}
-                                style={styles.avatar}
-                              />
+   <Image
+  source={{
+    uri: (item.image || item.image_url)?.replace(
+      /^http:\/\//i,
+      'https://'
+    ),
+  }}
+  style={styles.subjectImage}
+  resizeMode="cover"
+  onError={(error) =>
+    console.log('Image Error:', error.nativeEvent.error)
+  }
+/>
                             ) : (
                               <LinearGradient
                                 colors={['#60A5FA', '#3B82F6']}
@@ -959,18 +968,21 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     minHeight: 72,
   },
-  subjectImageContainer: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 14,
-  },
-  subjectImage: {
-    width: 34,
-    height: 34,
-  },
+subjectImageContainer: {
+  width: 56,
+  height: 56,
+  borderRadius: 14,
+  justifyContent: 'center',
+  alignItems: 'center',
+  marginRight: 14,
+  overflow: 'hidden',
+},
+
+subjectImage: {
+  width: '100%',
+  height: '100%',
+  borderRadius: 14,
+},
   cardInfo: { flex: 1 },
   cardTitle: {
     fontSize: width * 0.046,

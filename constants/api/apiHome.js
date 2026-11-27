@@ -25,30 +25,61 @@ export const allClassFetch = async (search) => {
 };
 
 
+// // ============================================================
+// // 🆕 SENTENCE OF THE DAY API (Clean & Professional)
+// // ============================================================
+// export const fetchSentenceOfTheDay = async () => {
+//   try {
+//     const token = await getToken('access');
+    
+//     // Fetching from the list endpoint (backend should return today's word based on user)
+//     // If your backend only supports /sentence/1/, change the URL below to: `${API_URL}/sentence/1/`
+//     const response = await axios.get(`${API_URL}/sentence/`, {
+//       headers: token ? { Authorization: `Bearer ${token}` } : {},
+//     });
+
+//     // Handle both paginated (results) and non-paginated array responses
+//     const dataList = response.data?.results ?? response.data ?? [];
+    
+//     // Return the first item (or find one where is_delivered_today is true)
+//     if (Array.isArray(dataList) && dataList.length > 0) {
+//       return dataList.find(item => item.is_delivered_today) || dataList[0];
+//     }
+    
+//     return dataList;
+//   } catch (error) {
+//     console.error("❌ Error fetching sentence:", error.response?.data || error.message);
+//     throw error;
+//   }
+// };
+
 // ============================================================
-// 🆕 SENTENCE OF THE DAY API (Clean & Professional)
+// 🆕 SENTENCE / WORD OF THE DAY API (Updated with Params)
 // ============================================================
-export const fetchSentenceOfTheDay = async () => {
+export const fetchSentenceOfTheDay = async (date) => {
   try {
     const token = await getToken('access');
     
-    // Fetching from the list endpoint (backend should return today's word based on user)
-    // If your backend only supports /sentence/1/, change the URL below to: `${API_URL}/sentence/1/`
-    const response = await axios.get(`${API_URL}/sentence/`, {
+    // Agar date pass nahi ki, to aaj ki date use karo (YYYY-MM-DD format)
+    const targetDate = date || new Date().toISOString().split('T')[0];
+
+    const response = await axios.get(`${API_URL}/word-of-day/`, {
+      params: {
+        date: targetDate,
+      },
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
 
-    // Handle both paginated (results) and non-paginated array responses
-    const dataList = response.data?.results ?? response.data ?? [];
+    // Backend response format check (Array ya Object)
+    const dataList = response.data?.data ?? []; 
     
-    // Return the first item (or find one where is_delivered_today is true)
     if (Array.isArray(dataList) && dataList.length > 0) {
-      return dataList.find(item => item.is_delivered_today) || dataList[0];
+      return dataList[0]; // Pehla item return karo
     }
     
-    return dataList;
+    return null;
   } catch (error) {
-    console.error("❌ Error fetching sentence:", error.response?.data || error.message);
+    console.error("❌ Error fetching word of the day:", error.response?.data || error.message);
     throw error;
   }
 };
@@ -441,6 +472,28 @@ export const postWordComment = async (wordId, commentText) => {
     return response.data;
   } catch (error) {
     console.error("❌ Error posting comment:", error.response?.data || error.message);
+    throw error;
+  }
+};
+
+
+// ============================================================
+// 🆕 FETCH WORD OF THE DAY COMMENTS
+// ============================================================
+export const fetchWordComments = async (wordId) => {
+  try {
+    const token = await getToken('access');
+    if (!token) throw new Error("Please login to view comments.");
+
+    const response = await axios.get(`${API_URL}/word-of-day/comments/${wordId}/`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error("❌ Error fetching comments:", error.response?.data || error.message);
     throw error;
   }
 };
