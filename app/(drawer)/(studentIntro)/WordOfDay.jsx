@@ -60,7 +60,7 @@ export default function WordOfDay() {
   const getStaticWordForToday = () => {
     const today = new Date();
     const dayOfYear = Math.floor(
-      (today - new Date(today.getFullYear(), 0, 0)) / 86400000
+      (today - new Date(today.getFullYear(), 0, 0)) / 86400000,
     );
     return STATIC_WORDS[dayOfYear % STATIC_WORDS.length];
   };
@@ -70,7 +70,7 @@ export default function WordOfDay() {
       setLoading(true);
       // 👇 API call bina kisi date ke karenge, toh ye default aaj ki date lega
       const data = await fetchSentenceOfTheDay();
-      
+
       // 👇 API response check (title hona chahiye)
       if (data && data.title) {
         setSentenceData({
@@ -155,7 +155,10 @@ export default function WordOfDay() {
       }
     } catch (error) {
       setReaction(prevReaction);
-      Alert.alert("Error", error.response?.data?.detail || error.message || "Reaction failed.");
+      Alert.alert(
+        "Error",
+        error.response?.data?.detail || error.message || "Reaction failed.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -172,7 +175,10 @@ export default function WordOfDay() {
       Alert.alert("Success", "Your comment has been added!");
       loadComments();
     } catch (error) {
-      Alert.alert("Error", error.response?.data?.detail || error.message || "Comment failed.");
+      Alert.alert(
+        "Error",
+        error.response?.data?.detail || error.message || "Comment failed.",
+      );
     } finally {
       setIsPostingComment(false);
     }
@@ -192,7 +198,11 @@ export default function WordOfDay() {
 
     return (
       <>
-        <Animatable.View animation="bounceIn" delay={300} style={styles.imageContainer}>
+        <Animatable.View
+          animation="bounceIn"
+          delay={300}
+          style={styles.imageContainer}
+        >
           <Image
             source={
               sentenceData.image
@@ -204,15 +214,22 @@ export default function WordOfDay() {
           />
         </Animatable.View>
 
-        <Animatable.View animation="fadeInUp" delay={500} style={styles.glassCard}>
+        <Animatable.View
+          animation="fadeInUp"
+          delay={500}
+          style={styles.glassCard}
+        >
           <View style={styles.wordRow}>
             <Text style={styles.wordText}>{sentenceData.word}</Text>
             {sentenceData.partOfSpeech ? (
               <Text style={styles.posText}>({sentenceData.partOfSpeech})</Text>
             ) : null}
-            
+
             {/* 👇 Naya Sound Button */}
-            <TouchableOpacity style={styles.voiceButton} onPress={handlePronunciation}>
+            <TouchableOpacity
+              style={styles.voiceButton}
+              onPress={handlePronunciation}
+            >
               <Feather name="volume-2" size={24} color="#FFFFFF" />
             </TouchableOpacity>
           </View>
@@ -222,20 +239,16 @@ export default function WordOfDay() {
           {/* MEANING with Quotes & Same Style */}
           {sentenceData.meaning ? (
             <View style={styles.section}>
-              <Text style={styles.sectionLabel}>MEANING</Text>
-              <Text style={styles.meaningText}>
-                "{sentenceData.meaning}"
-              </Text>
+              <Text style={styles.sectionLabel}>MEANING :</Text>
+              <Text style={styles.meaningText}>"{sentenceData.meaning}"</Text>
             </View>
           ) : null}
 
           {/* SENTENCE with Quotes & Same Style */}
           {sentenceData.sentence ? (
             <View style={styles.section}>
-              <Text style={styles.sectionLabel}>SENTENCE</Text>
-              <Text style={styles.meaningText}>
-                "{sentenceData.sentence}"
-              </Text>
+              <Text style={styles.sectionLabel}>SENTENCE :</Text>
+              <Text style={styles.meaningText}>"{sentenceData.sentence}"</Text>
             </View>
           ) : null}
         </Animatable.View>
@@ -245,7 +258,10 @@ export default function WordOfDay() {
 
   return (
     <LinearGradient colors={["#89f7fe", "#66a6ff"]} style={styles.container}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
         <ScrollView
           style={styles.scrollView}
           contentContainerStyle={styles.scrollContent}
@@ -253,9 +269,12 @@ export default function WordOfDay() {
           keyboardShouldPersistTaps="handled"
         >
           {/* HEADING */}
-          <Animatable.View animation="fadeInDown" delay={200} style={styles.headingContainer}>
+          <Animatable.View
+            animation="fadeInDown"
+            delay={200}
+            style={styles.headingContainer}
+          >
             <Text style={styles.headingText}>Word of the Day</Text>
-            <View style={styles.headingUnderline} />
           </Animatable.View>
 
           {loading ? (
@@ -269,8 +288,11 @@ export default function WordOfDay() {
 
           {/* COMMENT SECTION */}
           {!loading && sentenceData && reaction === "comment" ? (
-            <Animatable.View animation="fadeInUp" duration={300} style={styles.commentSection}>
-              
+            <Animatable.View
+              animation="fadeInUp"
+              duration={300}
+              style={styles.commentSection}
+            >
               <View style={styles.commentsContainer}>
                 {isLoadingComments ? (
                   <ActivityIndicator size="small" color="#003096" />
@@ -284,7 +306,9 @@ export default function WordOfDay() {
                     </View>
                   ))
                 ) : (
-                  <Text style={styles.noCommentsText}>No comments yet. Be the first!</Text>
+                  <Text style={styles.noCommentsText}>
+                    No comments yet. Be the first!
+                  </Text>
                 )}
               </View>
 
@@ -300,7 +324,11 @@ export default function WordOfDay() {
                   editable={!isPostingComment}
                 />
                 <TouchableOpacity
-                  style={[styles.sendBtn, (!comment.trim() || isPostingComment) && styles.sendBtnDisabled]}
+                  style={[
+                    styles.sendBtn,
+                    (!comment.trim() || isPostingComment) &&
+                      styles.sendBtnDisabled,
+                  ]}
                   onPress={handleSendComment}
                   disabled={!comment.trim() || isPostingComment}
                 >
@@ -316,25 +344,42 @@ export default function WordOfDay() {
 
           {/* LIKE, DISLIKE & COMMENT BUTTONS */}
           {!loading && sentenceData ? (
-            <Animatable.View animation="fadeInUp" delay={700} style={styles.reactionContainer}>
+            <Animatable.View
+              animation="fadeInUp"
+              delay={700}
+              style={styles.reactionContainer}
+            >
               <TouchableOpacity
-                style={[styles.reactionButton, reaction === "like" && styles.selectedReaction]}
+                style={[
+                  styles.reactionButton,
+                  reaction === "like" && styles.selectedReaction,
+                ]}
                 onPress={() => handleReaction("like")}
                 disabled={isSubmitting}
               >
-                <Text style={styles.reactionText}>👍 Like {likeCount > 0 ? `(${likeCount})` : ""}</Text>
+                <Text style={styles.reactionText}>
+                  👍 Like {likeCount > 0 ? `(${likeCount})` : ""}
+                </Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.reactionButton, reaction === "dislike" && styles.selectedReaction]}
+                style={[
+                  styles.reactionButton,
+                  reaction === "dislike" && styles.selectedReaction,
+                ]}
                 onPress={() => handleReaction("dislike")}
                 disabled={isSubmitting}
               >
-                <Text style={styles.reactionText}>👎 Dislike {dislikeCount > 0 ? `(${dislikeCount})` : ""}</Text>
+                <Text style={styles.reactionText}>
+                  👎 Dislike {dislikeCount > 0 ? `(${dislikeCount})` : ""}
+                </Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.reactionButton, reaction === "comment" && styles.selectedReaction]}
+                style={[
+                  styles.reactionButton,
+                  reaction === "comment" && styles.selectedReaction,
+                ]}
                 onPress={() => handleReaction("comment")}
               >
                 <Text style={styles.reactionText}>💬 Comment</Text>
@@ -343,8 +388,15 @@ export default function WordOfDay() {
           ) : null}
 
           {/* CONTINUE BUTTON */}
-          <Animatable.View animation="fadeInUp" delay={800} style={styles.buttonContainer}>
-            <TouchableOpacity style={styles.continueButton} onPress={handleContinue}>
+          <Animatable.View
+            animation="fadeInUp"
+            delay={800}
+            style={styles.buttonContainer}
+          >
+            <TouchableOpacity
+              style={styles.continueButton}
+              onPress={handleContinue}
+            >
               <Text style={styles.continueText}>CONTINUE</Text>
             </TouchableOpacity>
           </Animatable.View>
@@ -365,7 +417,7 @@ const styles = StyleSheet.create({
   },
   headingContainer: { alignItems: "center", marginBottom: height * 0.005 },
   headingText: {
-    fontSize: Math.min(width * 0.068, 28),
+    fontSize: Math.min(width * 0.085, 36),
     fontWeight: "900",
     color: "#003096",
     letterSpacing: 0.5,
@@ -373,14 +425,6 @@ const styles = StyleSheet.create({
     textShadowColor: "rgba(0, 48, 150, 0.15)",
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 4,
-  },
-  headingUnderline: {
-    width: 55,
-    height: 4,
-    backgroundColor: "#003096",
-    borderRadius: 5,
-    marginTop: 7,
-    opacity: 0.75,
   },
   imageContainer: { marginTop: height * 0.015, alignItems: "center" },
   image: {
@@ -422,7 +466,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     marginBottom: 5,
   },
-  
+
   // 👇 NAYA SOUND BUTTON STYLE (Blue Background, bada size)
   voiceButton: {
     width: 44,
@@ -441,7 +485,7 @@ const styles = StyleSheet.create({
     shadowRadius: 3,
     elevation: 4,
   },
-  
+
   divider: {
     height: 1.2,
     backgroundColor: "rgba(0, 48, 150, 0.25)",
@@ -449,19 +493,20 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   section: { marginTop: height * 0.01 },
+
   sectionLabel: {
-    fontSize: Math.min(width * 0.032, 13),
-    fontWeight: "800",
+    fontSize: Math.min(width * 0.045, 22),
+    fontWeight: "900",
     color: "#003096",
-    marginBottom: height * 0.006,
+    marginBottom: height * 0.008,
     letterSpacing: 1.5,
   },
   meaningText: {
-    fontSize: Math.min(width * 0.042, 18),
+    fontSize: Math.min(width * 0.048, 22),
     color: "#1E3A8A",
     fontStyle: "italic",
     fontWeight: "600",
-    lineHeight: Math.max(height * 0.028, 22),
+    lineHeight: Math.max(height * 0.032, 26),
   },
   commentSection: { width: "100%", marginTop: height * 0.02 },
   inputRow: { flexDirection: "row", alignItems: "center", gap: 9 },

@@ -497,3 +497,37 @@ export const fetchWordComments = async (wordId) => {
     throw error;
   }
 };
+
+// ????
+
+
+export const addChapter = async (subjectId, chapterName) => {
+  try {
+    // 1. Token nikalna (Aapke file mein pehle se getToken function hai)
+    const token = await getToken('access'); 
+    
+    if (!token) {
+      throw new Error("Please login to add a chapter.");
+    }
+
+    const formData = new FormData();
+    formData.append('subject_id', subjectId);
+    formData.append('name', chapterName);
+    
+    // Note: Image backend mein optional hai (`image = request.FILES.get("image")`), 
+    // isliye hum image nahi bhej rahe, backend khush ho jayega.
+
+    console.log("🚀 Requesting URL:", `${API_URL}/add-chapter/`);
+
+    const response = await axios.post(`${API_URL}/add-chapter/`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+        'Authorization': `Bearer ${token}` // 👈 YEH SABSE ZAROORI HAI
+      },
+    });
+    return response;
+  } catch (error) {
+    console.error("❌ Error adding chapter:", error.response?.data || error.message);
+    throw error;
+  }
+};
