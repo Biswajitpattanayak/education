@@ -738,14 +738,14 @@ export default function Index() {
 
                           <View style={styles.avatarContainer}>
                             {student.avatar || student.image ? (
-   <Image
+<Image
   source={{
-    uri: (item.image || item.image_url)?.replace(
+    uri: (student.avatar || student.image)?.replace(
       /^http:\/\//i,
       'https://'
     ),
   }}
-  style={styles.subjectImage}
+  style={styles.avatar}
   resizeMode="cover"
   onError={(error) =>
     console.log('Image Error:', error.nativeEvent.error)
