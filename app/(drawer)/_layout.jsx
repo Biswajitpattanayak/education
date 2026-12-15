@@ -1,16 +1,49 @@
-// // import { View, Text } from 'react-native'
-// // import React from 'react'
-// // import { Drawer } from 'expo-router/drawer';
-// // import { GestureHandlerRootView } from 'react-native-gesture-handler';
+// // // import { View, Text } from 'react-native'
+// // // import React from 'react'
+// // // import { Drawer } from 'expo-router/drawer';
+// // // import { GestureHandlerRootView } from 'react-native-gesture-handler';
+
+// // // export default function Layout() {
+// // //   return (
+// // //     <GestureHandlerRootView style={{ flex: 1 }}>
+// // //           <Drawer>
+// // //             <Drawer.Screen name='(tabs)' options={{headerShown:false}}/>
+// // //           </Drawer>
+// // //     </GestureHandlerRootView>
+// // //   )
+// // // }
+
+// // import React from "react";
+// // import { Drawer } from "expo-router/drawer";
+// // import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 // // export default function Layout() {
 // //   return (
 // //     <GestureHandlerRootView style={{ flex: 1 }}>
-// //           <Drawer>
-// //             <Drawer.Screen name='(tabs)' options={{headerShown:false}}/>
-// //           </Drawer>
+// //       <Drawer>
+// //         <Drawer.Screen
+// //           name="(tabs)"
+// //           options={{ headerShown: false }}
+// //         />
+
+// //         <Drawer.Screen
+// //           name="(studentIntro)"
+// //           options={{
+// //             headerShown: false,
+// //             drawerItemStyle: { display: "none" },
+// //           }}
+// //         />
+// //       </Drawer>
+
+// //       <Drawer.Screen
+// //   name="top-scorers"
+// //   options={{
+// //     headerShown: false,
+// //     drawerItemStyle: { display: "none" },
+// //   }}
+// // />
 // //     </GestureHandlerRootView>
-// //   )
+// //   );
 // // }
 
 // import React from "react";
@@ -33,15 +66,23 @@
 //             drawerItemStyle: { display: "none" },
 //           }}
 //         />
-//       </Drawer>
 
-//       <Drawer.Screen
-//   name="top-scorers"
-//   options={{
-//     headerShown: false,
-//     drawerItemStyle: { display: "none" },
-//   }}
-// />
+//         {/* <Drawer.Screen
+//           name="top-scorers"          // <-- Folder name
+//           options={{
+//             headerShown: false,
+//             drawerItemStyle: { display: "none" },
+//           }}
+//         /> */}
+
+//         <Drawer.Screen
+//           name="classes"              // <-- Folder name
+//           options={{
+//             headerShown: false,
+//             drawerItemStyle: { display: "none" },
+//           }}
+//         />
+//       </Drawer>
 //     </GestureHandlerRootView>
 //   );
 // }
@@ -49,40 +90,43 @@
 import React from "react";
 import { Drawer } from "expo-router/drawer";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+} from "react-native-safe-area-context";
 
 export default function Layout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <Drawer>
-        <Drawer.Screen
-          name="(tabs)"
-          options={{ headerShown: false }}
-        />
+      <SafeAreaProvider>
+        <SafeAreaView
+          style={{ flex: 1, backgroundColor: "#F8FAFC" }}
+          edges={["top"]}
+        >
+          <Drawer>
+            <Drawer.Screen
+              name="(tabs)"
+              options={{ headerShown: false }}
+            />
 
-        <Drawer.Screen
-          name="(studentIntro)"
-          options={{
-            headerShown: false,
-            drawerItemStyle: { display: "none" },
-          }}
-        />
+            <Drawer.Screen
+              name="(studentIntro)"
+              options={{
+                headerShown: false,
+                drawerItemStyle: { display: "none" },
+              }}
+            />
 
-        {/* <Drawer.Screen
-          name="top-scorers"          // <-- Folder name
-          options={{
-            headerShown: false,
-            drawerItemStyle: { display: "none" },
-          }}
-        /> */}
-
-        <Drawer.Screen
-          name="classes"              // <-- Folder name
-          options={{
-            headerShown: false,
-            drawerItemStyle: { display: "none" },
-          }}
-        />
-      </Drawer>
+            <Drawer.Screen
+              name="classes"
+              options={{
+                headerShown: false,
+                drawerItemStyle: { display: "none" },
+              }}
+            />
+          </Drawer>
+        </SafeAreaView>
+      </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }

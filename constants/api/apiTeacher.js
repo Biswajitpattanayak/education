@@ -167,25 +167,73 @@ export const uploadQuestions = async ({ id, payload }) => {
     }
 };
 
-export const uploadBulkQuestions = async ({ id, subject, file }) => {
+// export const uploadBulkQuestions = async ({ id, subject, file }) => {
+//     const formData = new FormData();
+//     formData.append('subject', String(subject));
+//     formData.append('file', {
+//         uri: file.uri,
+//         name: file.name || 'questions.xlsx',
+//         type: file.type || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+//     });
+
+//     try {
+//         const response = await axios.post(`${API_URL}/uploadquestion/${id}/`, formData, {
+//             headers: { 'Content-Type': 'multipart/form-data' }
+//         });
+//         return response;
+//     } catch (error) {
+//         throw error;
+//     }
+// };
+
+
+export const uploadBulkQuestions = async ({
+    id,
+    subject,
+    chapter_id,
+    file
+}) => {
     const formData = new FormData();
+
     formData.append('subject', String(subject));
+
+    // ✅ Added chapter ID
+    formData.append('chapter_id', String(chapter_id));
+
     formData.append('file', {
         uri: file.uri,
         name: file.name || 'questions.xlsx',
-        type: file.type || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        type: file.mimeType || file.type ||
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     });
 
+    // ✅ Check final request data
+    console.log('🚀 FINAL FORM DATA:', formData);
+
     try {
-        const response = await axios.post(`${API_URL}/uploadquestion/${id}/`, formData, {
-            headers: { 'Content-Type': 'multipart/form-data' }
-        });
+        const response = await axios.post(
+            `${API_URL}/uploadquestion/${id}/`,
+            formData,
+            {
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                }
+            }
+        );
+
+        console.log('✅ BULK UPLOAD RESPONSE:', response.data);
+
         return response;
+
     } catch (error) {
+        console.error(
+            '❌ BULK UPLOAD API ERROR:',
+            error.response?.data || error.message
+        );
+
         throw error;
     }
 };
-
 export const getBoards = async () => {
     try {
         const response = await axios.get(`${API_URL}/education-boards/`);
