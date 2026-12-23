@@ -1,6 +1,6 @@
 // featuredCourse.jsx
-// ✅ Class Banner Slider — same logic, same data, same colors
-// Only UI look & feel improved
+// ✅ Same data, same auto-slide, same scale animation
+// FIX: getItemLayout + onScrollToIndexFailed added for scrollToIndex
 
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -20,56 +20,11 @@ const HORIZONTAL_PADDING = 16;
 const CARD_WIDTH = width - HORIZONTAL_PADDING * 2;
 
 const classBanners = [
-  {
-    id: '6',
-    className: 'CLASS 6',
-    title: 'Build Strong Fundamentals',
-    subtitle: 'CBSE • ICSE • Odisha Board',
-    subjects: ['Maths', 'Science', 'English', 'SST'],
-    features: ['NCERT', 'Notes', 'Tests'],
-    icon: '📚',
-    colors: ['#4F46E5', '#7C3AED'],
-  },
-  {
-    id: '7',
-    className: 'CLASS 7',
-    title: 'Learn Beyond Books',
-    subtitle: 'All subjects in one place',
-    subjects: ['Maths', 'Science', 'English', 'SST'],
-    features: ['MCQ', 'Q&A', 'Practice'],
-    icon: '📝',
-    colors: ['#2563EB', '#06B6D4'],
-  },
-  {
-    id: '8',
-    className: 'CLASS 8',
-    title: 'Prepare For Higher Classes',
-    subtitle: 'Strong concepts for future',
-    subjects: ['Maths', 'Science', 'English', 'History'],
-    features: ['Revision', 'Mock Test', 'Solved Q&A'],
-    icon: '🎯',
-    colors: ['#10B981', '#14B8A6'],
-  },
-  {
-    id: '9',
-    className: 'CLASS 9',
-    title: 'Start Board Preparation',
-    subtitle: 'Concept learning with practice',
-    subjects: ['Physics', 'Chemistry', 'Biology', 'Maths'],
-    features: ['PYQ', 'NCERT', 'Doubts'],
-    icon: '🚀',
-    colors: ['#EC4899', '#8B5CF6'],
-  },
-  {
-    id: '10',
-    className: 'CLASS 10',
-    title: 'Ace Your Boards',
-    subtitle: 'Board exam ready learning',
-    subjects: ['Science', 'Maths', 'SST', 'English'],
-    features: ['Sample Paper', 'Full Test', 'Board Qs'],
-    icon: '🏆',
-    colors: ['#F97316', '#EF4444'],
-  },
+  { id: '6', className: 'CLASS 6', title: 'Build Strong Fundamentals', subtitle: 'CBSE • ICSE • Odisha Board', subjects: ['Maths', 'Science', 'English', 'SST'], features: ['NCERT', 'Notes', 'Tests'], icon: '📚', colors: ['#2563EB', '#4F46E5'] },
+  { id: '7', className: 'CLASS 7', title: 'Learn Beyond Books', subtitle: 'All subjects in one place', subjects: ['Maths', 'Science', 'English', 'SST'], features: ['MCQ', 'Q&A', 'Practice'], icon: '📝', colors: ['#1D4ED8', '#06B6D4'] },
+  { id: '8', className: 'CLASS 8', title: 'Prepare For Higher Classes', subtitle: 'Strong concepts for future', subjects: ['Maths', 'Science', 'English', 'History'], features: ['Revision', 'Mock Test', 'Solved Q&A'], icon: '🎯', colors: ['#0EA5E9', '#14B8A6'] },
+  { id: '9', className: 'CLASS 9', title: 'Start Board Preparation', subtitle: 'Concept learning with practice', subjects: ['Physics', 'Chemistry', 'Biology', 'Maths'], features: ['PYQ', 'NCERT', 'Doubts'], icon: '🚀', colors: ['#6366F1', '#8B5CF6'] },
+  { id: '10', className: 'CLASS 10', title: 'Ace Your Boards', subtitle: 'Board exam ready learning', subjects: ['Science', 'Maths', 'SST', 'English'], features: ['Sample Paper', 'Full Test', 'Board Qs'], icon: '🏆', colors: ['#F97316', '#EF4444'] },
 ];
 
 export default function FeaturedCourse({ onPressClass }) {
@@ -83,10 +38,15 @@ export default function FeaturedCourse({ onPressClass }) {
       const nextIndex =
         activeIndex === classBanners.length - 1 ? 0 : activeIndex + 1;
 
-      flatListRef.current?.scrollToIndex({
-        index: nextIndex,
-        animated: true,
-      });
+      // ✅ FIX: safe scroll call
+      try {
+        flatListRef.current?.scrollToIndex({
+          index: nextIndex,
+          animated: true,
+        });
+      } catch (e) {
+        // ignore, onScrollToIndexFailed handle karega
+      }
 
       setActiveIndex(nextIndex);
     }, 3500);
@@ -200,7 +160,7 @@ export default function FeaturedCourse({ onPressClass }) {
       <View style={styles.headerRow}>
         <Text style={styles.sectionTitle}>Choose Your Class</Text>
         <TouchableOpacity activeOpacity={0.7}>
-          <Text style={styles.seeAll}>See all</Text>
+          <Text style={styles.seeAll}>See All ›</Text>
         </TouchableOpacity>
       </View>
 
@@ -217,6 +177,29 @@ export default function FeaturedCourse({ onPressClass }) {
         decelerationRate="fast"
         snapToInterval={width}
         snapToAlignment="start"
+        // ✅ FIX: har item ki width = screen width
+        getItemLayout={(data, index) => ({
+          length: width,
+          offset: width * index,
+          index,
+        })}
+        // ✅ FIX: offscreen index pe scroll fail ho to recovery
+        onScrollToIndexFailed={(info) => {
+          const wait = new Promise((resolve) => setTimeout(resolve, 500));
+          wait.then(() => {
+            try {
+              flatListRef.current?.scrollToIndex({
+                index: info.index,
+                animated: true,
+              });
+            } catch (e) {
+              flatListRef.current?.scrollToOffset({
+                offset: info.index * width,
+                animated: true,
+              });
+            }
+          });
+        }}
       />
 
       <View style={styles.dotsContainer}>
@@ -235,7 +218,7 @@ export default function FeaturedCourse({ onPressClass }) {
 }
 
 const styles = StyleSheet.create({
-  container: { marginTop: 28 },
+  container: { marginTop: 26 },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -244,14 +227,14 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontFamily: 'roboto-bold',
-    color: '#1E293B',
+    color: '#0F172A',
   },
   seeAll: {
-    fontSize: 13,
-    fontFamily: 'roboto-medium',
-    color: '#4F46E5',
+    fontSize: 12.5,
+    fontFamily: 'roboto-bold',
+    color: '#2563EB',
   },
   slideWrapper: {
     width: width,
@@ -263,9 +246,9 @@ const styles = StyleSheet.create({
     borderRadius: 26,
     padding: 20,
     overflow: 'hidden',
-    shadowColor: '#000',
+    shadowColor: '#2563EB',
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.18,
+    shadowOpacity: 0.25,
     shadowRadius: 14,
     elevation: 7,
   },
@@ -274,7 +257,7 @@ const styles = StyleSheet.create({
     width: 140,
     height: 140,
     borderRadius: 70,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: 'rgba(255,255,255,0.14)',
     right: -40,
     top: -40,
   },
@@ -309,7 +292,7 @@ const styles = StyleSheet.create({
     borderRadius: 30,
     alignSelf: 'flex-start',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.35)',
+    borderColor: 'rgba(255,255,255,0.4)',
   },
   classPillText: {
     color: '#FFFFFF',
@@ -335,11 +318,11 @@ const styles = StyleSheet.create({
     width: 84,
     height: 84,
     borderRadius: 42,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: 'rgba(255,255,255,0.22)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.35)',
+    borderColor: 'rgba(255,255,255,0.4)',
     position: 'relative',
   },
   iconGlow: {
@@ -347,7 +330,7 @@ const styles = StyleSheet.create({
     width: 62,
     height: 62,
     borderRadius: 31,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: 'rgba(255,255,255,0.16)',
   },
   icon: { fontSize: 44 },
   chipWrap: {
@@ -362,7 +345,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.25)',
+    borderColor: 'rgba(255,255,255,0.3)',
   },
   chipText: {
     color: '#FFFFFF',
@@ -375,7 +358,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: 'rgba(255,255,255,0.25)',
     borderStyle: 'dashed',
   },
   moreChipText: {
@@ -398,7 +381,7 @@ const styles = StyleSheet.create({
   featureItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.16)',
+    backgroundColor: 'rgba(255,255,255,0.18)',
     paddingHorizontal: 9,
     paddingVertical: 6,
     borderRadius: 16,
@@ -412,13 +395,13 @@ const styles = StyleSheet.create({
   exploreBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.25)',
+    backgroundColor: 'rgba(255,255,255,0.28)',
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 20,
     gap: 5,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.35)',
+    borderColor: 'rgba(255,255,255,0.4)',
   },
   exploreText: {
     color: '#FFFFFF',
@@ -439,6 +422,6 @@ const styles = StyleSheet.create({
   },
   activeDot: {
     width: 22,
-    backgroundColor: '#4F46E5',
+    backgroundColor: '#2563EB',
   },
 });

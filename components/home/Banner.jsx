@@ -1,6 +1,6 @@
 // Banner.jsx
-// ✅ Home Banner Slider — same data, same auto-slide, same colors
-// Only UI look & feel improved
+// ✅ Same data, same auto-slide, same float animation
+// FIX: getItemLayout + onScrollToIndexFailed added for scrollToIndex
 
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -20,48 +20,12 @@ const HORIZONTAL_PADDING = 16;
 const CARD_WIDTH = width - HORIZONTAL_PADDING * 2;
 
 const banners = [
-  {
-    id: '1',
-    title: 'Learn Courses',
-    subtitle: 'Interactive lessons for Classes 6th to 10th',
-    icon: '📚',
-    colors: ['#4F46E5', '#7C3AED'],
-  },
-  {
-    id: '2',
-    title: 'Questions & Answers',
-    subtitle: 'Practice solved questions chapter-wise',
-    icon: '❓',
-    colors: ['#F59E0B', '#F97316'],
-  },
-  {
-    id: '3',
-    title: 'Mock Exams',
-    subtitle: 'Take chapter-wise and full syllabus tests',
-    icon: '📝',
-    colors: ['#10B981', '#059669'],
-  },
-  {
-    id: '4',
-    title: 'Smart Notes',
-    subtitle: 'Quick revision notes and formulas',
-    icon: '📖',
-    colors: ['#EC4899', '#8B5CF6'],
-  },
-  {
-    id: '5',
-    title: 'Track Progress',
-    subtitle: 'Check your scores and performance',
-    icon: '📊',
-    colors: ['#06B6D4', '#2563EB'],
-  },
-  {
-    id: '6',
-    title: 'Ask Doubts',
-    subtitle: 'Clear your doubts with expert support',
-    icon: '💬',
-    colors: ['#6366F1', '#8B5CF6'],
-  },
+  { id: '1', title: 'Learn Courses', subtitle: 'Interactive lessons for Classes 6th to 10th', icon: '📚', colors: ['#2563EB', '#4F46E5'] },
+  { id: '2', title: 'Questions & Answers', subtitle: 'Practice solved questions chapter-wise', icon: '❓', colors: ['#F59E0B', '#F97316'] },
+  { id: '3', title: 'Mock Exams', subtitle: 'Take chapter-wise and full syllabus tests', icon: '📝', colors: ['#10B981', '#0D9488'] },
+  { id: '4', title: 'Smart Notes', subtitle: 'Quick revision notes and formulas', icon: '📖', colors: ['#EC4899', '#8B5CF6'] },
+  { id: '5', title: 'Track Progress', subtitle: 'Check your scores and performance', icon: '📊', colors: ['#06B6D4', '#2563EB'] },
+  { id: '6', title: 'Ask Doubts', subtitle: 'Clear your doubts with expert support', icon: '💬', colors: ['#6366F1', '#8B5CF6'] },
 ];
 
 export default function HomeBannerSlider() {
@@ -100,10 +64,15 @@ export default function HomeBannerSlider() {
       const nextIndex =
         activeIndex === banners.length - 1 ? 0 : activeIndex + 1;
 
-      flatListRef.current?.scrollToIndex({
-        index: nextIndex,
-        animated: true,
-      });
+      // ✅ FIX: safe scroll call with try/catch
+      try {
+        flatListRef.current?.scrollToIndex({
+          index: nextIndex,
+          animated: true,
+        });
+      } catch (e) {
+        // ignore, onScrollToIndexFailed handle karega
+      }
 
       setActiveIndex(nextIndex);
     }, 3000);
@@ -151,11 +120,10 @@ export default function HomeBannerSlider() {
 
   return (
     <View style={styles.container}>
-      {/* 🔝 Section Header */}
       <View style={styles.headerRow}>
-        <Text style={styles.sectionTitle}>Explore</Text>
+        <Text style={styles.sectionTitle}>Explore Courses</Text>
         <TouchableOpacity activeOpacity={0.7}>
-          <Text style={styles.seeAll}>See all</Text>
+          <Text style={styles.seeAll}>See All ›</Text>
         </TouchableOpacity>
       </View>
 
@@ -169,9 +137,32 @@ export default function HomeBannerSlider() {
         renderItem={renderBanner}
         onScroll={onScroll}
         scrollEventThrottle={16}
+        // ✅ FIX: har item ki width = screen width (pagingEnabled)
+        getItemLayout={(data, index) => ({
+          length: width,
+          offset: width * index,
+          index,
+        })}
+        // ✅ FIX: agar offscreen index pe scroll fail ho to recovery
+        onScrollToIndexFailed={(info) => {
+          const wait = new Promise((resolve) => setTimeout(resolve, 500));
+          wait.then(() => {
+            try {
+              flatListRef.current?.scrollToIndex({
+                index: info.index,
+                animated: true,
+              });
+            } catch (e) {
+              // last resort: scroll to offset manually
+              flatListRef.current?.scrollToOffset({
+                offset: info.index * width,
+                animated: true,
+              });
+            }
+          });
+        }}
       />
 
-      {/* 🔘 Dots */}
       <View style={styles.dotsContainer}>
         {banners.map((_, index) => (
           <View
@@ -188,9 +179,7 @@ export default function HomeBannerSlider() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    marginTop: 28,
-  },
+  container: { marginTop: 26 },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -199,14 +188,14 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontFamily: 'roboto-bold',
-    color: '#1E293B',
+    color: '#0F172A',
   },
   seeAll: {
-    fontSize: 13,
-    fontFamily: 'roboto-medium',
-    color: '#4F46E5',
+    fontSize: 12.5,
+    fontFamily: 'roboto-bold',
+    color: '#2563EB',
   },
   slideWrapper: {
     width: width,
@@ -222,10 +211,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     overflow: 'hidden',
     position: 'relative',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
+    shadowColor: '#2563EB',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.22,
+    shadowRadius: 14,
     elevation: 6,
   },
   decorCircle1: {
@@ -235,7 +224,7 @@ const styles = StyleSheet.create({
     width: 140,
     height: 140,
     borderRadius: 70,
-    backgroundColor: 'rgba(255,255,255,0.10)',
+    backgroundColor: 'rgba(255,255,255,0.14)',
   },
   decorCircle2: {
     position: 'absolute',
@@ -244,7 +233,7 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: 'rgba(255,255,255,0.10)',
   },
   leftContent: {
     width: '65%',
@@ -256,27 +245,25 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontFamily: 'roboto-bold',
     lineHeight: 28,
-    textShadowColor: 'rgba(0,0,0,0.15)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
   },
   subtitle: {
-    color: '#FFFFFF',
+    color: 'rgba(255,255,255,0.92)',
     fontSize: 13,
     marginTop: 8,
     lineHeight: 19,
-    opacity: 0.95,
     fontFamily: 'roboto',
   },
   iconBox: {
     width: 88,
     height: 88,
     borderRadius: 44,
-    backgroundColor: 'rgba(255,255,255,0.18)',
+    backgroundColor: 'rgba(255,255,255,0.20)',
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
     zIndex: 2,
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.35)',
   },
   iconGlow: {
     position: 'absolute',
@@ -287,9 +274,6 @@ const styles = StyleSheet.create({
   },
   icon: {
     fontSize: 48,
-    textShadowColor: 'rgba(0,0,0,0.2)',
-    textShadowOffset: { width: 0, height: 3 },
-    textShadowRadius: 6,
   },
   dotsContainer: {
     flexDirection: 'row',
@@ -300,11 +284,11 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 10,
-    backgroundColor: '#D1D5DB',
+    backgroundColor: '#CBD5E1',
     marginHorizontal: 4,
   },
   activeDot: {
     width: 22,
-    backgroundColor: '#4F46E5',
+    backgroundColor: '#2563EB',
   },
 });

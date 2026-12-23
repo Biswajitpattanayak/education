@@ -1,177 +1,3 @@
-// // PopularCourse.jsx
-// import { View, Text, TouchableOpacity, FlatList, Image, ActivityIndicator } from 'react-native'
-// import React, { useState, useEffect } from 'react'
-// import { COLOR } from '../../constants/Colors'
-// import { getTopStudents } from '../../constants/api/apiClass'
-// import { router } from 'expo-router'
-
-// export default function PopularCourse() {
-//   const [popularCourse, setPopularCourse] = useState([])
-//   const [loading, setLoading] = useState(true)
-
-//   // Fetch top students
-//   const fetchTopStudents = async () => {
-//     try {
-//       setLoading(true)
-//       const response = await getTopStudents()
-//       console.log('Popular Course Data:', response)
-
-//       // ✅ FIX: API "data" array bhej rahi hai, "students" nahi
-//       const studentsArray = response?.data || response?.students || []
-
-//       if (studentsArray.length > 0) {
-//         const formattedData = studentsArray.map((student, index) => ({
-//           id: student.student_id || student.id || index,
-//           name: student.student_name || student.name || 'Unknown',
-//           img: student.image || student.avatar || 'https://img.freepik.com/free-photo/young-student-woman-wearing-denim-jacket-eyeglasses-holding-colorful-folders-showing-thumb-up-pink_176532-13861.jpg',
-//           // class: student.subject || student.class || student.grade || 'N/A',
-//           rank: student.rank || student.score || index + 1,
-//         }))
-//         setPopularCourse(formattedData)
-//       } else {
-//         setPopularCourse([])
-//       }
-//     } catch (error) {
-//       console.error('Error:', error)
-//       setPopularCourse([])
-//     } finally {
-//       setLoading(false)
-//     }
-//   }
-
-//   useEffect(() => {
-//     fetchTopStudents()
-//   }, [])
-
-//   // Loading State
-//   if (loading) {
-//     return (
-//       <View style={{ marginHorizontal: 20, marginTop: 20 }}>
-//         <View style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between' }}>
-//           <Text style={{ fontSize: 18, color: '#333', fontFamily: 'roboto-medium' }}>Top Students</Text>
-//           <TouchableOpacity onPress={() => router.push('/TopScorersPage')}>
-//             {/* <Text style={{ fontFamily: 'roboto', color: COLOR.background }}>See more</Text> */}
-//           </TouchableOpacity>
-//         </View>
-//         <View style={{ marginTop: 20, alignItems: 'center', paddingVertical: 30 }}>
-//           <ActivityIndicator size="small" color={COLOR.background} />
-//         </View>
-//       </View>
-//     )
-//   }
-
-//   return (
-//     <View style={{ marginHorizontal: 20, marginTop: 20 }}>
-//       <View style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between' }}>
-//         <Text style={{ fontSize: 18, color: '#333', fontFamily: 'roboto-medium' }}>Top Students</Text>
-//         <TouchableOpacity onPress={() => router.push('/TopScorersPage')}>
-//           {/* <Text style={{ fontFamily: 'roboto', color: COLOR.background }}>See more</Text> */}
-//         </TouchableOpacity>
-//       </View>
-
-//       <View style={{ marginTop: 20 }}>
-//         {popularCourse.length === 0 ? (
-//           // No Data State
-//           <View style={{
-//             alignItems: 'center',
-//             justifyContent: 'center',
-//             paddingVertical: 20,
-//             width: '100%',
-//           }}>
-//             <Text style={{
-//               fontSize: 14,
-//               color: '#999',
-//               fontFamily: 'roboto'
-//             }}>
-//               No students found
-//             </Text>
-//           </View>
-//         ) : (
-//           <FlatList
-//             data={popularCourse}
-//             horizontal
-//             showsHorizontalScrollIndicator={false}
-//             renderItem={({ item, index }) => (
-//               <TouchableOpacity
-//                 key={item.id || index}
-//                 style={{
-//                   width: 100,
-//                   alignItems: 'center',
-//                   marginLeft: index === 0 ? 0 : 10,
-//                 }}
-//               >
-//                 {/* 🖼️ Round Circle Image */}
-//                 <View style={{
-//                   width: 80,
-//                   height: 80,
-//                   borderRadius: 40,
-//                   overflow: 'hidden',
-//                   backgroundColor: '#ddd',
-//                   borderWidth: 3,
-//                   borderColor: '#fff',
-//                   shadowColor: '#000',
-//                   shadowOffset: { width: 0, height: 2 },
-//                   shadowOpacity: 0.1,
-//                   shadowRadius: 4,
-//                   elevation: 3,
-//                 }}>
-//                   <Image
-//                     source={{ uri: item.img }}
-//                     style={{ width: '100%', height: '100%' }}
-//                   />
-//                 </View>
-
-//                 {/* 📝 Name */}
-//                 <Text
-//                   style={{
-//                     fontSize: 13,
-//                     color: COLOR.background,
-//                     fontFamily: 'roboto-medium',
-//                     textAlign: 'center',
-//                     marginTop: 8,
-//                     width: '100%',
-//                   }}
-//                   numberOfLines={1}
-//                 >
-//                   {item.name}
-//                 </Text>
-
-//                 {/* 📚 Class */}
-//                 <Text style={{
-//                   fontSize: 11,
-//                   fontFamily: 'roboto',
-//                   color: '#666',
-//                   textAlign: 'center',
-//                   marginTop: 2,
-//                   width: '100%',
-//                 }} numberOfLines={1}>
-//                   {item.class}
-//                 </Text>
-
-//                 {/* 🏅 Rank */}
-//                 <Text style={{
-//                   fontSize: 11,
-//                   fontFamily: 'roboto-bold',
-//                   color: '#B45309',
-//                   textAlign: 'center',
-//                   marginTop: 2,
-//                   width: '100%',
-//                 }} numberOfLines={1}>
-//                   Rank : {item.rank}
-//                 </Text>
-//               </TouchableOpacity>
-//             )}
-//           />
-//         )}
-//       </View>
-//     </View>
-//   )
-// }
-
-// PopularCourse.jsx
-// ✅ Top Students — same API, same logic, same colors
-// Only UI look & feel improved
-
 import {
   View,
   Text,
@@ -243,14 +69,14 @@ export default function PopularCourse() {
 
       {loading ? (
         <View style={styles.loaderBox}>
-          <ActivityIndicator size="small" color={COLOR.background} />
+          <ActivityIndicator size="small" color="#38BDF8" />
         </View>
       ) : popularCourse.length === 0 ? (
         <View style={styles.emptyBox}>
           <MaterialCommunityIcons
             name="account-search-outline"
             size={28}
-            color="#94A3B8"
+            color="#64748B"
           />
           <Text style={styles.emptyText}>No students found</Text>
         </View>
@@ -261,7 +87,7 @@ export default function PopularCourse() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ paddingRight: 20 }}
           renderItem={({ item, index }) => {
-            const medalColor = rankColors[index] || COLOR.background;
+            const medalColor = rankColors[index] || '#38BDF8';
             return (
               <TouchableOpacity
                 key={item.id || index}
@@ -312,12 +138,12 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontFamily: 'roboto-bold',
-    color: '#1E293B',
+    color: '#F1F5F9',
   },
   seeAll: {
     fontSize: 13,
     fontFamily: 'roboto-medium',
-    color: '#4F46E5',
+    color: '#38BDF8',
   },
   loaderBox: {
     paddingVertical: 30,
@@ -330,21 +156,23 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 13,
-    color: '#94A3B8',
+    color: '#64748B',
     fontFamily: 'roboto',
     marginTop: 6,
   },
   card: {
     width: 110,
-    backgroundColor: '#fff',
+    backgroundColor: 'rgba(30,41,59,0.7)',
     borderRadius: 16,
     padding: 12,
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(148,163,184,0.15)',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
+    shadowOpacity: 0.35,
     shadowRadius: 10,
-    elevation: 3,
+    elevation: 4,
     position: 'relative',
   },
   rankBadge: {
@@ -359,7 +187,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     zIndex: 2,
     borderWidth: 2,
-    borderColor: '#fff',
+    borderColor: '#0A1628',
   },
   rankText: {
     color: '#fff',
@@ -372,8 +200,8 @@ const styles = StyleSheet.create({
     borderRadius: 32,
     overflow: 'hidden',
     borderWidth: 2,
-    borderColor: '#EEF2FF',
-    backgroundColor: '#EEF2FF',
+    borderColor: 'rgba(56,189,248,0.4)',
+    backgroundColor: 'rgba(56,189,248,0.12)',
   },
   avatar: {
     width: '100%',
@@ -381,7 +209,7 @@ const styles = StyleSheet.create({
   },
   name: {
     fontSize: 12,
-    color: '#1E293B',
+    color: '#F1F5F9',
     fontFamily: 'roboto-bold',
     textAlign: 'center',
     marginTop: 10,
